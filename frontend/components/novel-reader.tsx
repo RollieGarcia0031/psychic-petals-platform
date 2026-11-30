@@ -45,7 +45,7 @@ type Novel = {
 };
 
 const baseNovelId = process.env.NEXT_PUBLIC_NOVEL_ID ?? "psychic_petals";
-const defaultLanguage = "en";
+const defaultLanguage = "tl";
 const languageStorageKey = "psychic-petals:language";
 
 function novelIdForLanguage(language: string) {
@@ -77,16 +77,21 @@ function storeLanguage(language: string) {
   }
 }
 
-function formatNumber(value?: number) {
-  return new Intl.NumberFormat("en-US").format(value ?? 0);
+const localeByLanguage: Record<string, string> = {
+  en: "en-US",
+  tl: "fil-PH",
+};
+
+function formatNumber(value: number | undefined, language: string) {
+  return new Intl.NumberFormat(localeByLanguage[language] ?? language).format(value ?? 0);
 }
 
-function formatDate(value?: string) {
+function formatDate(value: string | undefined, language: string) {
   if (!value) return "Recently updated";
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? "Recently updated"
-    : `Updated ${new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric" }).format(date)}`;
+    : `Updated ${new Intl.DateTimeFormat(localeByLanguage[language] ?? language, { month: "short", day: "numeric", year: "numeric" }).format(date)}`;
 }
 
 export function NovelReader() {
@@ -127,7 +132,9 @@ export function NovelReader() {
             ? stored
             : available.includes(defaultLanguage)
               ? defaultLanguage
-              : available[0];
+              : available.includes("en")
+                ? "en"
+                : available[0];
         setLanguage(nextLanguage);
       } catch {
         if (!cancelled) {
@@ -241,7 +248,7 @@ export function NovelReader() {
           </button>
 
           <div className="hidden items-center gap-5 text-xs font-medium text-[#625b55] sm:flex">
-            <span>{chapters.length ? `${formatNumber(novel?.metadata?.totalWords)} words` : "A quiet place to read"}</span>
+            <span>{chapters.length ? `${formatNumber(novel?.metadata?.totalWords, language)} words` : "A quiet place to read"}</span>
             <span className="size-1 rounded-full bg-[#b7a290]" />
             <span>{novel?.author ?? "Psychic Petals"}</span>
           </div>
@@ -287,7 +294,7 @@ export function NovelReader() {
                 <div className="border-b border-[#201d1b]/7 px-7 pb-7 pt-10 sm:px-14 sm:pb-10 sm:pt-16">
                   <div className="mb-5 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#a56c48]"><BookOpen className="size-3.5" /> {chapter.episode.title}</div>
                   <p className="font-serif text-sm italic text-[#8a8077]">Chapter {chapter.chapterNumber}</p>
-                  <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#8a8077]"><span>{formatNumber(chapter.wordCount)} words</span><span className="hidden size-1 rounded-full bg-[#c5bbb2] sm:block" /><span className="flex items-center gap-1.5"><Clock3 className="size-3.5" />{formatDate(chapter.lastEdited)}</span></div>
+                  <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#8a8077]"><span>{formatNumber(chapter.wordCount, language)} words</span><span className="hidden size-1 rounded-full bg-[#c5bbb2] sm:block" /><span className="flex items-center gap-1.5"><Clock3 className="size-3.5" />{formatDate(chapter.lastEdited, language)}</span></div>
                 </div>
                 <div className="px-7 pb-9 sm:px-14 sm:py-14">
                   <div className="reader-prose font-serif text-[1.1rem] leading-8 text-[#39332e] sm:text-xl sm:leading-9">

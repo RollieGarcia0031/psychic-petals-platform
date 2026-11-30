@@ -15,7 +15,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="tl"
       className="h-full antialiased"
     >
       <body className="min-h-full flex flex-col">
