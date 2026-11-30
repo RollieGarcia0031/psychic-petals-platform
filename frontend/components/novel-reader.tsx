@@ -113,14 +113,14 @@ export function NovelReader() {
 
       try {
         const snapshot = await getDocs(collection(db, "novels"));
-        const discovered = sortLanguages(
-          snapshot.docs
-            .map((docSnapshot) => docSnapshot.id)
-            .filter((id) => id === baseNovelId || id.startsWith(`${baseNovelId}_`))
-            .map((id) =>
-              id === baseNovelId ? defaultLanguage : id.slice(baseNovelId.length + 1),
-            ),
-        );
+        const discovered = sortLanguages([
+          ...new Set(
+            snapshot.docs
+              .map((docSnapshot) => docSnapshot.id)
+              .filter((id) => id === baseNovelId || id.startsWith(`${baseNovelId}_`))
+              .map((id) => (id === baseNovelId ? "en" : id.slice(baseNovelId.length + 1))),
+          ),
+        ]);
 
         if (cancelled) return;
 
@@ -209,6 +209,7 @@ export function NovelReader() {
   }, [language]);
 
   function selectLanguage(nextLanguage: string) {
+    if (nextLanguage === language) return;
     setLanguage(nextLanguage);
     storeLanguage(nextLanguage);
   }
